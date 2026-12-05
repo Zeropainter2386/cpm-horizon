@@ -1,0 +1,28 @@
+# Test harness for cpm_horizon/src/cpm-core: builds that crate's sources with the project
+# reader and skin codec on (they need zip and serde_json, which the mod itself never uses) and
+# runs the original cpm-core test suite against them. Not part of any .hmod.
+[package]
+name = "cpm-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "../../cpm_horizon/src/cpm-core/src/lib.rs"
+
+[features]
+default = ["project", "skin"]
+project = ["dep:zip", "dep:serde_json"]
+skin = []
+
+[dependencies]
+zip = { version = "9", default-features = false, features = ["deflate"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[workspace]
+
+# The tests build their fixtures with the real crates, which also cross-checks the mod's own
+# PNG reader and base64 against them.
+[dev-dependencies]
+png = "0.18"
+base64 = "0.22"

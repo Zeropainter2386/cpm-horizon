@@ -1,0 +1,11 @@
+Customizable Player Models for Horizon (cpm_horizon)
+
+- Customizable Player Models, by tom5454: https://github.com/tom5454/CustomPlayerModels
+  (MIT). The .cpmmodel format and the cpm_net network protocol are CPM's.
+- cpm-core (src/cpm-core), by Scrapper1824, commit 8ba0d94 (MIT): the Rust reader and
+  posing for .cpmmodel files. Vendored with its glam, png and base64 dependencies replaced by
+  small built-in modules (src/cpm-core/src/glam.rs, png.rs, base64.rs), so the mod needs no
+  registry crates.
+- The Horizon mod API port (src/lib.rs, src/net.rs, src/sheet.rs), by Zeropainter2386 (MIT).
+
+Unofficial: not made or supported by tom5454 or the Horizon team.

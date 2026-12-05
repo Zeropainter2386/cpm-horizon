@@ -1,0 +1,8 @@
+{
+  "cpm_horizon.category": "Customizable Player Models",
+  "cpm_horizon.key.show_models": "Show / hide other players' models",
+  "cpm_horizon.key.next_model": "Next model (player_models folder)",
+  "cpm_horizon.setting.auto_show": "Show other players' models automatically",
+  "cpm_horizon.setting.auto_show.tooltip": "Show other players' models as soon as they load. K still hides or shows them until you leave.",
+  "cpm_horizon.key.gesture_menu": "Gesture menu (your model's poses and toggles)"
+}

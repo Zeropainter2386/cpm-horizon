@@ -1,0 +1,15 @@
+# Build output
+target/
+*.hmod
+out/
+# Horizon SDK copy the launcher puts beside a mod
+.horizon/
+# Models are their creators': never commit them
+*.cpmmodel
+*.cpmproject
+dev/cpm-core-tests/tests/samples/*
+!dev/cpm-core-tests/tests/samples/README.md
+samples/
+links/
+# Logs
+*.log

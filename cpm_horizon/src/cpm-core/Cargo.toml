@@ -1,0 +1,16 @@
+[package]
+name = "cpm-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Customizable Player Models file format reader and model math (no registry crates)."
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# The .cpmproject reader and exporter (need zip and serde_json: tests and tools only, see
+# dev/cpm-core-tests) and the skin-storage codec. The mod build leaves both off.
+project = []
+skin = []

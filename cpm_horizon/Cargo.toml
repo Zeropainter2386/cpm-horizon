@@ -1,0 +1,14 @@
+[package]
+name = "mod-cpm-horizon"
+version = "0.3.2"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+# The pinned SDK's API crate (the launcher builds against its own copy of the same build).
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+# The CPM model reader and posing: a local crate under src/ (a .hmod carries only Cargo.toml,
+# Cargo.lock and src/ as code). It has no dependencies at all, so the mod needs no registry
+# crates.
+cpm-core = { path = "src/cpm-core" }
