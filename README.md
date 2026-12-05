@@ -18,10 +18,12 @@ Unofficial: not made or supported by tom5454 or the Horizon team.
 
 ![The gesture menu (G): the model's poses, toggles and sliders](docs/screenshots/gesture-menu.jpg)
 
-The model shown is [Mantled Beast](https://cpmmodels.tom5454.com/project/mantledbeast) by
-[VelocidromePlays](https://cpmmodels.tom5454.com/user/VelocidromePlays), an edit and retexture of
-Synth by Azrann-AVANA (species by Honeymoss). It is not part of this repository: the mod ships no
-models, and that model may not be redistributed.
+The model shown is [Mantled Beast](https://cpmmodels.tom5454.com/project/mantledbeast)
+(Padparadscha variant), edited and retextured by
+[VelocidromePlays](https://cpmmodels.tom5454.com/user/VelocidromePlays), based on the original
+CPM model [Synth](https://cpmmodels.tom5454.com/project/synth) by Azrann-AVANA. The species (Va'ji)
+was created by Honeymoss. The model itself is not included in this repository: its author does
+not allow redistribution, and the mod ships no models.
 
 ## Install
 
