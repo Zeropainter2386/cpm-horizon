@@ -18,8 +18,10 @@ Unofficial: not made or supported by tom5454 or the Horizon team.
 
 ![The gesture menu (G): the model's poses, toggles and sliders](docs/screenshots/gesture-menu.jpg)
 
-The model shown is MantledBeast Padparadscha, a CPM model by its creator. It is not part of this
-repository: the mod ships no models.
+The model shown is [Mantled Beast](https://cpmmodels.tom5454.com/project/mantledbeast) by
+[VelocidromePlays](https://cpmmodels.tom5454.com/user/VelocidromePlays), an edit and retexture of
+Synth by Azrann-AVANA (species by Honeymoss). It is not part of this repository: the mod ships no
+models, and that model may not be redistributed.
 
 ## Install
 
