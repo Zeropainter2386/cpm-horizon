@@ -10,6 +10,17 @@ It uses Horizon's mod API only (no mixins). Built for **Horizon Nightly 2026-11-
 
 Unofficial: not made or supported by tom5454 or the Horizon team.
 
+## Screenshots
+
+| Front | Back |
+| --- | --- |
+| ![A custom CPM model in third person, from the front](docs/screenshots/model-front.jpg) | ![The same model from behind, with its tail](docs/screenshots/model-back.jpg) |
+
+![The gesture menu (G): the model's poses, toggles and sliders](docs/screenshots/gesture-menu.jpg)
+
+The model shown is MantledBeast Padparadscha, a CPM model by its creator. It is not part of this
+repository: the mod ships no models.
+
 ## Install
 
 1. Download `cpm_horizon-<version>.hmod` from [Releases](../../releases).
