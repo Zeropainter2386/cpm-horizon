@@ -476,7 +476,7 @@ impl Model {
                         copies.push(ct);
                     }
                 }
-                Effect::Item { cube, slot, .. } => {
+                Effect::HeldItem { cube, slot, .. } => {
                     // EffectRenderItem.apply: the cube's mesh is emptied, it holds the item.
                     if let Some(i) = target(cube) {
                         cubes[i].size = [0.0; 3];

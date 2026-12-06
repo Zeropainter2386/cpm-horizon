@@ -1,7 +1,7 @@
 //! Render effects (`RENDER_EFFECT` blocks), ported from `CPM/effects/Effect*.load`.
 
 use crate::format::RawEffect;
-use crate::io::{Reader, Result};
+use crate::io::{ByteReader, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FaceUv {
@@ -102,14 +102,14 @@ pub enum Effect {
     CopyTransform(TransformCopy),
     /// `EffectRenderItem` (`ITEM`): cube `cube` is an item part for `ItemSlot` ordinal `slot`
     /// (0 left hand, 1 right hand, 2 head, …), `slot_id` its index (0 in projects).
-    Item { cube: u32, slot: u8, slot_id: u8 },
+    HeldItem { cube: u32, slot: u8, slot_id: u8 },
     /// `EffectHideSkull` (`HIDE_SKULL`): the model's `hideHeadIfSkull` (on unless this says off).
     HideSkull { hide: bool },
     Other(u8),
 }
 
 fn decode_one(e: &RawEffect) -> Result<Effect> {
-    let mut r = Reader::new(&e.payload);
+    let mut r = ByteReader::new(&e.payload);
     Ok(match e.kind {
         0 => Effect::Glow { cube: r.varint()? },
         1 => {
@@ -147,7 +147,7 @@ fn decode_one(e: &RawEffect) -> Result<Effect> {
             let cube = r.varint()?;
             let slot = r.u8()?;
             let slot_id = r.u8()?;
-            Effect::Item { cube, slot, slot_id }
+            Effect::HeldItem { cube, slot, slot_id }
         }
         8 => Effect::HideSkull { hide: r.bool()? },
         10 => Effect::Extrude { cube: r.varint()? },
@@ -175,7 +175,7 @@ fn decode_one(e: &RawEffect) -> Result<Effect> {
 }
 
 /// `readVec6b` position, `readAngle` rotation, `readVec6b` scale.
-fn part_transform(r: &mut Reader) -> Result<PartTransform> {
+fn part_transform(r: &mut ByteReader) -> Result<PartTransform> {
     Ok(PartTransform { pos: r.vec6b()?, rot: r.angle()?, scale: r.vec6b()? })
 }
 

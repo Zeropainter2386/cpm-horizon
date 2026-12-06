@@ -1,7 +1,13 @@
 # Changelog
 
-All versions are built for Horizon Nightly 2026-11-22 (f1bb66f, mod API 0.2), on the mod API
-alone (no mixins).
+All versions are on the mod API alone (no mixins). 0.4.0 and later are built for Horizon Nightly
+2026-12-04 (8c40222); 0.3.2 and earlier for Nightly 2026-11-22 (f1bb66f), both mod API 0.2.
+
+## 0.4.0
+- Built for **Horizon Nightly 2026-12-04** (`8c40222`). The launcher refuses earlier versions on 12-04 ("made by an older tool"); this one is pinned to 12-04 and carries `uses.json` (made by Horizon's `cargo horizon-mod build`), so later Nightlies can build it without a rebuild while the API items it uses stay unchanged.
+- Players still on Nightly 2026-11-22 keep 0.3.2.
+- Internal renames (`Reader` → `ByteReader`, `Button` → `AnimButton`/`ExportButton`, `Corners` → `CubeCorners`, `Effect::Item` → `Effect::HeldItem`) and the vector maths written out instead of a macro, so the launcher's API scan doesn't take the mod's own types for the API's. No behaviour change.
+- Compiled and unit-tested against the 12-04 SDK; not yet tested in game on 12-04.
 
 ## 0.3.2
 - First person: with an empty main hand, or under a held map, your model's arm replaces the

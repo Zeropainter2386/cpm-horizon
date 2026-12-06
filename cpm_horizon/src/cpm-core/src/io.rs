@@ -4,7 +4,7 @@ use std::fmt;
 
 /// Fixed-point divisor used by CPM for positions (`Short.MAX_VALUE / Vec3f.MAX_POS`).
 pub const DIV: i32 = 32767 / 48;
-/// Largest block a [`Reader::block`] call accepts (16 MiB).
+/// Largest block a [`ByteReader::block`] call accepts (16 MiB).
 pub const MAX_BLOCK_SIZE: u32 = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,14 +43,14 @@ impl std::error::Error for CpmError {}
 pub type Result<T> = std::result::Result<T, CpmError>;
 
 #[derive(Debug, Clone)]
-pub struct Reader<'a> {
+pub struct ByteReader<'a> {
     data: &'a [u8],
     pos: usize,
 }
 
-impl<'a> Reader<'a> {
+impl<'a> ByteReader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
-        Reader { data, pos: 0 }
+        ByteReader { data, pos: 0 }
     }
 
     pub fn remaining(&self) -> usize {
@@ -129,12 +129,12 @@ impl<'a> Reader<'a> {
     }
 
     /// Varint length followed by that many bytes, as a sub-reader.
-    pub fn block(&mut self) -> Result<Reader<'a>> {
+    pub fn block(&mut self) -> Result<ByteReader<'a>> {
         let n = self.varint()?;
         if n > MAX_BLOCK_SIZE {
             return Err(CpmError::BlockTooBig(n));
         }
-        Ok(Reader::new(self.bytes(n as usize)?))
+        Ok(ByteReader::new(self.bytes(n as usize)?))
     }
 
     pub fn vec3ub(&mut self) -> Result<[f32; 3]> {

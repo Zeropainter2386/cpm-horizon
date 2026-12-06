@@ -307,7 +307,7 @@ enum ButtonKind {
 }
 
 #[derive(Debug)]
-struct Button {
+struct ExportButton {
     name: String,
     layer_ctrl: bool,
     command: bool,
@@ -316,9 +316,9 @@ struct Button {
     kind: ButtonKind,
 }
 
-impl Button {
-    fn new(name: &str, kind: ButtonKind) -> Button {
-        Button { name: name.into(), layer_ctrl: false, command: false, is_property: false, hidden: false, kind }
+impl ExportButton {
+    fn new(name: &str, kind: ButtonKind) -> ExportButton {
+        ExportButton { name: name.into(), layer_ctrl: false, command: false, is_property: false, hidden: false, kind }
     }
 
     /// `GESTURE_BUTTON`: `GestureButtonType` ordinal, then the button's `write`.
@@ -445,7 +445,7 @@ struct Exporter<'a> {
     project: &'a Project,
     elems: HashMap<i64, Vec<(u32, Elem)>>,
     alloc: Alloc,
-    buttons: Vec<(i32, Button)>,
+    buttons: Vec<(i32, ExportButton)>,
     all_buttons: HashMap<String, ParamInfo>,
     triggers: Vec<Trigger>,
     anim_triggers: Vec<usize>,
@@ -508,7 +508,7 @@ impl<'a> Exporter<'a> {
         }
     }
 
-    fn add_button(&mut self, order: i32, b: Button) -> usize {
+    fn add_button(&mut self, order: i32, b: ExportButton) -> usize {
         self.buttons.push((order, b));
         self.buttons.len() - 1
     }
@@ -527,7 +527,7 @@ impl<'a> Exporter<'a> {
                     self.alloc.gesture_counter - 1
                 };
                 let kind = if pose { ButtonKind::Pose { id: n } } else { ButtonKind::Gesture { id: n, timeout: 0 } };
-                let mut b = Button::new(id, kind);
+                let mut b = ExportButton::new(id, kind);
                 b.layer_ctrl = a.layer_controlled;
                 b.hidden = a.hidden;
                 let button = self.add_button(a.order, b);
@@ -539,7 +539,7 @@ impl<'a> Exporter<'a> {
                 if let Some(group) = &a.group {
                     if !self.all_buttons.contains_key(group) {
                         let parameter = self.alloc.byte(0);
-                        let b = Button::new(group, ButtonKind::Dropdown { parameter, options: vec![String::new()] });
+                        let b = ExportButton::new(group, ButtonKind::Dropdown { parameter, options: vec![String::new()] });
                         let button = self.add_button(a.order, b);
                         let info = ParamInfo { button, parameter, value: 0, bit_mask: false, interpolate: false };
                         self.all_buttons.insert(group.clone(), info);
@@ -560,7 +560,7 @@ impl<'a> Exporter<'a> {
                     Ok(pr)
                 } else {
                     let (parameter, mask) = self.alloc.bit(a.layer_default > 0.5);
-                    let mut b = Button::new(id, ButtonKind::Bool { parameter, mask });
+                    let mut b = ExportButton::new(id, ButtonKind::Bool { parameter, mask });
                     b.hidden = a.hidden;
                     let button = self.add_button(a.order, b);
                     let info = ParamInfo { button, parameter, value: mask, bit_mask: true, interpolate: false };
@@ -571,7 +571,7 @@ impl<'a> Exporter<'a> {
             AnimKind::ValueLayer => {
                 // (byte) (layerDefault * 255): float -> int (saturating) -> low 8 bits.
                 let parameter = self.alloc.byte((a.layer_default * 255.0) as i32 as u8);
-                let mut b = Button::new(id, ButtonKind::Value { parameter, max: a.max_value });
+                let mut b = ExportButton::new(id, ButtonKind::Value { parameter, max: a.max_value });
                 b.hidden = a.hidden;
                 let button = self.add_button(a.order, b);
                 let info = ParamInfo { button, parameter, value: 0, bit_mask: false, interpolate: a.interpolate_value };

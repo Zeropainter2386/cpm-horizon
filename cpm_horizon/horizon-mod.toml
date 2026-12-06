@@ -1,6 +1,6 @@
 id = "cpm_horizon"
 name = "Customizable Player Models (Horizon)"
-version = "0.3.2"
+version = "0.4.0"
 description = "Custom player models from .cpmmodel files, and other players' models on servers with the CPM plugin (unofficial). Customizable Player Models by tom5454; Rust model reader by Scrapper1824; Horizon mod API port by Zeropainter2386."
 authors = ["tom5454", "Scrapper1824", "Zeropainter2386"]
 license = "MIT"
@@ -9,8 +9,8 @@ api = "0.2"
 side = "client"
 capabilities = ["registries"]
 
-# On the mod API alone: no [[native.mixin]] rows. Pins from the f1bb66f SDK's sdk.json.
+# On the mod API alone: no [[native.mixin]] rows. Pins from the 8c40222 (Nightly 2026-12-04) SDK's sdk.json.
 [native]
 game = "26.3"
-horizon = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"
+horizon = "8c402229c92778294e2a729623355f8427372a3c"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

@@ -1364,8 +1364,8 @@ fn walk(model: &Model, states: &States, idx: usize, parent: Mat4, paint: Paint, 
 // ---------------------------------------------------------------------------------------------
 // Box geometry (BoxRender)
 
-/// Corners of each face (our face order) as `BoxRender` lists them, by index into
-/// [`Corners`]: 0 (x,y,z) 1 (ex,y,z) 2 (ex,ey,z) 3 (x,ey,z) 4 (x,y,ez) 5 (ex,y,ez) 6 (ex,ey,ez) 7 (x,ey,ez).
+/// CubeCorners of each face (our face order) as `BoxRender` lists them, by index into
+/// [`CubeCorners`]: 0 (x,y,z) 1 (ex,y,z) 2 (ex,ey,z) 3 (x,ey,z) 4 (x,y,ez) 5 (ex,y,ez) 6 (ex,ey,ez) 7 (x,ey,ez).
 const FACE_VERTS: [[usize; 4]; 6] = [
     [2, 3, 7, 6], // down  (POSITIVE_Y, CPM DOWN)
     [5, 4, 0, 1], // up    (NEGATIVE_Y, CPM UP)
@@ -1378,11 +1378,11 @@ const FACE_VERTS: [[usize; 4]; 6] = [
 /// Index into CPM's `Direction` order (UP, DOWN, NORTH, SOUTH, EAST, WEST) for each of our faces.
 const CPM_DIRECTION: [usize; 6] = [1, 0, 2, 3, 5, 4];
 
-struct Corners([[f32; 3]; 8]);
+struct CubeCorners([[f32; 3]; 8]);
 
-impl Corners {
-    fn new(x: f32, y: f32, z: f32, ex: f32, ey: f32, ez: f32) -> Corners {
-        Corners([
+impl CubeCorners {
+    fn new(x: f32, y: f32, z: f32, ex: f32, ey: f32, ez: f32) -> CubeCorners {
+        CubeCorners([
             [x, y, z],
             [ex, y, z],
             [ex, ey, z],
@@ -1448,7 +1448,7 @@ fn box_faces(offset: [f32; 3], size: [f32; 3], sc: [f32; 3], delta: f32, uv: [u3
     let ts = tex.unsigned_abs() as f32;
     let mirror = tex < 0;
     let [x, y, z, ex, ey, ez] = bounds(offset, size, sc, delta, mirror);
-    let c = Corners::new(x, y, z, ex, ey, ez);
+    let c = CubeCorners::new(x, y, z, ex, ey, ez);
     let [dx, dy, dz] = size.map(|s| (s * ts).ceil());
     let rects = box_rects(uv[0] as f32 * ts, uv[1] as f32 * ts, dx, dy, dz);
     std::array::from_fn(|f| Some(mc_quad(c.face(f), rects[f], mirror)))
@@ -1475,7 +1475,7 @@ fn single_faces(offset: [f32; 3], size: [f32; 3], sc: [f32; 3], delta: f32, uv: 
     } else {
         None
     };
-    let c = Corners::new(x, y, z, ex, ey, ez);
+    let c = CubeCorners::new(x, y, z, ex, ey, ez);
     if let Some((a, b, du, dv)) = flat {
         let (tu, tv) = (u + du, v + dv);
         faces[a] = Some(mc_quad(c.face(a), [u, v, tu, tv], mirror));
@@ -1594,7 +1594,7 @@ fn node_faces(n: &Node) -> Option<([Option<FaceQuad>; 6], bool)> {
         // createColored: the colour layout from (0, 0), sizes of the mesh-scaled box.
         let size = [0, 1, 2].map(|k| n.size[k] * n.scale[k]);
         let [x, y, z, ex, ey, ez] = bounds(n.offset, size, [1.0; 3], n.mc_scale, false);
-        let c = Corners::new(x, y, z, ex, ey, ez);
+        let c = CubeCorners::new(x, y, z, ex, ey, ez);
         let [dx, dy, dz] = size.map(f32::ceil);
         let rects = box_rects(0.0, 0.0, dx, dy, dz);
         return Some((std::array::from_fn(|f| Some(mc_quad(c.face(f), rects[f], false))), false));
@@ -1604,7 +1604,7 @@ fn node_faces(n: &Node) -> Option<([Option<FaceQuad>; 6], bool)> {
     }
     if let Some(per_face) = &n.face_uv {
         let [x, y, z, ex, ey, ez] = bounds(n.offset, n.size, n.scale, n.mc_scale, false);
-        let c = Corners::new(x, y, z, ex, ey, ez);
+        let c = CubeCorners::new(x, y, z, ex, ey, ez);
         let faces = std::array::from_fn(|f| per_face[CPM_DIRECTION[f]].as_ref().map(|uv| per_face_quad(c.face(f), uv)));
         return Some((faces, true));
     }

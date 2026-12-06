@@ -8,7 +8,7 @@
 use crate::base64::STANDARD;
 
 use crate::format::{HEADER, SkinType, read_cpmmodel, read_cpmmodel_resolving, read_definition};
-use crate::io::{CpmError, Reader, Result};
+use crate::io::{CpmError, ByteReader, Result};
 use crate::mesh::LoadedModel;
 use crate::write::{Writer, checksummed};
 
@@ -53,7 +53,7 @@ pub fn gist_raw_url(link: &str) -> Option<String> {
 /// The data block of a `.cpmmodel` (whole file validated by [`read_cpmmodel`] first).
 fn data_block(model_file: &[u8]) -> Result<&[u8]> {
     read_cpmmodel(model_file)?;
-    let mut r = Reader::new(model_file);
+    let mut r = ByteReader::new(model_file);
     r.u8()?;
     r.utf()?;
     r.utf()?;
@@ -65,7 +65,7 @@ fn data_block(model_file: &[u8]) -> Result<&[u8]> {
 /// The gist text for a `.cpmmodel`: base64 of the package form of its data block.
 pub fn gist_text(model_file: &[u8]) -> Result<String> {
     let data = data_block(model_file)?;
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     if r.u8()? != HEADER {
         return Err(CpmError::BadHeader);
     }

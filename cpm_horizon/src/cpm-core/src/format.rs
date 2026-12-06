@@ -1,7 +1,7 @@
 //! `.cpmmodel` container and legacy (pre-V2) model definition decoding.
 
 use crate::anim::texture::AnimTex;
-use crate::io::{CpmError, Reader, Result};
+use crate::io::{CpmError, ByteReader, Result};
 
 /// First byte of both the container and the model data.
 pub const HEADER: u8 = 0x53;
@@ -148,7 +148,7 @@ fn sum(bytes: &[u8]) -> u16 {
 }
 
 /// Reads the big-endian 2-byte checksum at `r` and compares with the sum of `covered`.
-fn check(r: &mut Reader, covered: &[u8]) -> Result<()> {
+fn check(r: &mut ByteReader, covered: &[u8]) -> Result<()> {
     let b = r.bytes(2)?;
     let expected = u16::from_be_bytes([b[0], b[1]]);
     let actual = sum(covered);
@@ -175,7 +175,7 @@ pub fn read_cpmmodel_resolving(bytes: &[u8], resolve: Resolve) -> Result<ModelFi
 }
 
 fn read_cpmmodel_with(bytes: &[u8], resolve: Option<Resolve>) -> Result<ModelFile> {
-    let mut r = Reader::new(bytes);
+    let mut r = ByteReader::new(bytes);
     if r.u8()? != HEADER {
         return Err(CpmError::BadHeader);
     }
@@ -208,7 +208,7 @@ fn read_cpmmodel_with(bytes: &[u8], resolve: Option<Resolve>) -> Result<ModelFil
 pub fn strip_icon(bytes: &[u8]) -> Result<Vec<u8>> {
     // Validates the whole file (checksum included) first.
     read_cpmmodel(bytes)?;
-    let mut r = Reader::new(bytes);
+    let mut r = ByteReader::new(bytes);
     r.u8()?;
     r.utf()?;
     r.utf()?;
@@ -230,7 +230,7 @@ pub fn strip_icon(bytes: &[u8]) -> Result<Vec<u8>> {
 /// the file, so other players could not resolve it.
 pub fn data_block(bytes: &[u8]) -> Result<Vec<u8>> {
     read_cpmmodel(bytes)?;
-    let mut r = Reader::new(bytes);
+    let mut r = ByteReader::new(bytes);
     r.u8()?;
     r.utf()?;
     r.utf()?;
@@ -245,7 +245,7 @@ pub fn data_block(bytes: &[u8]) -> Result<Vec<u8>> {
 /// protection), from model data (`0x53`, its parts). CPM shows a locked model only on that
 /// player, or when that player is the one looking (`apply`). None for an unlocked model.
 pub fn uuid_lock(data: &[u8]) -> Option<u128> {
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     if r.u8().ok()? != HEADER {
         return None;
     }
@@ -284,7 +284,7 @@ pub fn replace_textures(data: &[u8], f: &mut dyn FnMut(u8, [u32; 2], &[u8]) -> O
     read_definition(data)?;
     // First the new images (the animated-texture parts may come before their sheet's).
     let mut new: Vec<(u8, NewTexture)> = Vec::new();
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     r.u8()?;
     let mut ask = |sheet: u8, size: [u32; 2], png: &[u8]| -> Option<&NewTexture> {
         if !new.iter().any(|(s, _)| *s == sheet)
@@ -295,7 +295,7 @@ pub fn replace_textures(data: &[u8], f: &mut dyn FnMut(u8, [u32; 2], &[u8]) -> O
         None
     };
     rewrite_parts(&mut r, &mut Vec::new(), &mut ask, &|_| 1, 0)?;
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     r.u8()?;
     let mut body = Vec::with_capacity(data.len());
     let mut take = |sheet: u8, _: [u32; 2], _: &[u8]| new.iter().find(|(s, _)| *s == sheet).map(|(_, t)| t);
@@ -310,7 +310,7 @@ pub fn replace_textures(data: &[u8], f: &mut dyn FnMut(u8, [u32; 2], &[u8]) -> O
 pub fn add_texture(data: &[u8], sheet: u8, size: [u32; 2], png: &[u8]) -> Result<Vec<u8>> {
     use crate::write::Writer;
     read_definition(data)?;
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     r.u8()?;
     let mut body = Vec::with_capacity(data.len() + png.len() + 16);
     loop {
@@ -339,7 +339,7 @@ pub fn add_texture(data: &[u8], sheet: u8, size: [u32; 2], png: &[u8]) -> Result
 type Swap<'s> = dyn FnMut(u8, [u32; 2], &[u8]) -> Option<&'s NewTexture> + 's;
 
 fn rewrite_parts<'s>(
-    r: &mut Reader,
+    r: &mut ByteReader,
     out: &mut Vec<u8>,
     f: &mut Swap<'s>,
     shrink_of: &dyn Fn(u8) -> u32,
@@ -413,7 +413,7 @@ fn rewrite_parts<'s>(
     }
 }
 
-fn block_bytes(mut b: Reader<'_>) -> &[u8] {
+fn block_bytes(mut b: ByteReader<'_>) -> &[u8] {
     let n = b.remaining();
     b.bytes(n).unwrap_or(&[])
 }
@@ -448,7 +448,7 @@ struct Ctx<'a> {
 
 /// [`read_definition`], with link parts resolved per `ctx`.
 fn read_definition_with(data: &[u8], ctx: Ctx) -> Result<RawModel> {
-    let mut r = Reader::new(data);
+    let mut r = ByteReader::new(data);
     if r.u8()? != HEADER {
         return Err(CpmError::BadHeader);
     }
@@ -478,7 +478,7 @@ fn read_definition_with(data: &[u8], ctx: Ctx) -> Result<RawModel> {
 }
 
 /// `ModelPartDefinition`: the cube count, the cubes, then its own parts until `END`.
-fn read_definition_body(b: &mut Reader, m: &mut RawModel, depth: u32, ctx: Ctx) -> Result<()> {
+fn read_definition_body(b: &mut ByteReader, m: &mut RawModel, depth: u32, ctx: Ctx) -> Result<()> {
     let count = b.varint()?;
     let first = m.cubes.len() as u32;
     for i in 0..count {
@@ -490,7 +490,7 @@ fn read_definition_body(b: &mut Reader, m: &mut RawModel, depth: u32, ctx: Ctx) 
 }
 
 /// `TextureProvider`: the declared size, then the PNG block.
-fn read_texture(b: &mut Reader) -> Result<RawTexture> {
+fn read_texture(b: &mut ByteReader) -> Result<RawTexture> {
     let w = b.i16()? as u16 as u32;
     let h = b.i16()? as u16 as u32;
     let png = block_bytes(b.block()?).to_vec();
@@ -498,7 +498,7 @@ fn read_texture(b: &mut Reader) -> Result<RawTexture> {
 }
 
 /// Reads part blocks until `END`.
-fn read_parts(r: &mut Reader, m: &mut RawModel, depth: u32, ctx: Ctx) -> Result<()> {
+fn read_parts(r: &mut ByteReader, m: &mut RawModel, depth: u32, ctx: Ctx) -> Result<()> {
     loop {
         let ty = r.u8()?;
         let mut b = r.block()?;
@@ -675,7 +675,7 @@ fn read_parts(r: &mut Reader, m: &mut RawModel, depth: u32, ctx: Ctx) -> Result<
                 };
                 // `ModelPartLink.resolve`: the target is `0x53`, the linked part's own payload,
                 // then a checksum.
-                let mut t = Reader::new(target);
+                let mut t = ByteReader::new(target);
                 if t.u8()? != HEADER {
                     return Err(CpmError::BadHeader);
                 }
@@ -727,7 +727,7 @@ const CUBE_MC_SCALED: u8 = 1 << 5;
 const CUBE_SCALED: u8 = 1 << 6;
 
 /// `Cube.loadDefinitionCubeV2`.
-fn read_cube_v2(b: &mut Reader) -> Result<RawCube> {
+fn read_cube_v2(b: &mut ByteReader) -> Result<RawCube> {
     let flags = b.u8()?;
     let parent = b.varint()?;
     let pos = b.var_vec3()?;
@@ -770,7 +770,7 @@ fn read_cube_v2(b: &mut Reader) -> Result<RawCube> {
 }
 
 /// `Cube.loadDefinitionCube` (legacy layout).
-fn read_cube(b: &mut Reader) -> Result<RawCube> {
+fn read_cube(b: &mut ByteReader) -> Result<RawCube> {
     let size = b.vec3ub()?;
     let pos = b.vec6b()?;
     let offset = b.vec6b()?;

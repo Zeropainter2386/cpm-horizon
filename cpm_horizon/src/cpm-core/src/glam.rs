@@ -99,28 +99,55 @@ impl Vec3 {
     }
 }
 
-macro_rules! vec_ops {
-    ($t:ident, $($f:ident),+) => {
-        impl Add for $t { type Output = Self; fn add(self, o: Self) -> Self { Self { $($f: self.$f + o.$f),+ } } }
-        impl Sub for $t { type Output = Self; fn sub(self, o: Self) -> Self { Self { $($f: self.$f - o.$f),+ } } }
-        impl Mul for $t { type Output = Self; fn mul(self, o: Self) -> Self { Self { $($f: self.$f * o.$f),+ } } }
-        impl Div for $t { type Output = Self; fn div(self, o: Self) -> Self { Self { $($f: self.$f / o.$f),+ } } }
-        impl Mul<f32> for $t { type Output = Self; fn mul(self, s: f32) -> Self { Self { $($f: self.$f * s),+ } } }
-        impl Mul<$t> for f32 { type Output = $t; fn mul(self, v: $t) -> $t { $t { $($f: self * v.$f),+ } } }
-        impl Div<f32> for $t { type Output = Self; fn div(self, s: f32) -> Self { Self { $($f: self.$f / s),+ } } }
-        impl Add<f32> for $t { type Output = Self; fn add(self, s: f32) -> Self { Self { $($f: self.$f + s),+ } } }
-        impl Sub<f32> for $t { type Output = Self; fn sub(self, s: f32) -> Self { Self { $($f: self.$f - s),+ } } }
-        impl Neg for $t { type Output = Self; fn neg(self) -> Self { Self { $($f: -self.$f),+ } } }
-        impl AddAssign for $t { fn add_assign(&mut self, o: Self) { *self = *self + o; } }
-        impl SubAssign for $t { fn sub_assign(&mut self, o: Self) { *self = *self - o; } }
-        impl MulAssign for $t { fn mul_assign(&mut self, o: Self) { *self = *self * o; } }
-        impl MulAssign<f32> for $t { fn mul_assign(&mut self, s: f32) { *self = *self * s; } }
-        impl DivAssign<f32> for $t { fn div_assign(&mut self, s: f32) { *self = *self / s; } }
-    };
-}
-vec_ops!(Vec3, x, y, z);
-vec_ops!(Vec4, x, y, z, w);
-vec_ops!(Vec2, x, y);
+// The arithmetic each vector type has, written out (a `macro_rules!` here would make the
+// Nightly fit scan count every API struct as built by this mod).
+impl Add for Vec3 { type Output = Self; fn add(self, o: Self) -> Self { Self { x: self.x + o.x, y: self.y + o.y, z: self.z + o.z } } }
+impl Sub for Vec3 { type Output = Self; fn sub(self, o: Self) -> Self { Self { x: self.x - o.x, y: self.y - o.y, z: self.z - o.z } } }
+impl Mul for Vec3 { type Output = Self; fn mul(self, o: Self) -> Self { Self { x: self.x * o.x, y: self.y * o.y, z: self.z * o.z } } }
+impl Div for Vec3 { type Output = Self; fn div(self, o: Self) -> Self { Self { x: self.x / o.x, y: self.y / o.y, z: self.z / o.z } } }
+impl Mul<f32> for Vec3 { type Output = Self; fn mul(self, s: f32) -> Self { Self { x: self.x * s, y: self.y * s, z: self.z * s } } }
+impl Mul<Vec3> for f32 { type Output = Vec3; fn mul(self, v: Vec3) -> Vec3 { Vec3 { x: self * v.x, y: self * v.y, z: self * v.z } } }
+impl Div<f32> for Vec3 { type Output = Self; fn div(self, s: f32) -> Self { Self { x: self.x / s, y: self.y / s, z: self.z / s } } }
+impl Add<f32> for Vec3 { type Output = Self; fn add(self, s: f32) -> Self { Self { x: self.x + s, y: self.y + s, z: self.z + s } } }
+impl Sub<f32> for Vec3 { type Output = Self; fn sub(self, s: f32) -> Self { Self { x: self.x - s, y: self.y - s, z: self.z - s } } }
+impl Neg for Vec3 { type Output = Self; fn neg(self) -> Self { Self { x: -self.x, y: -self.y, z: -self.z } } }
+impl AddAssign for Vec3 { fn add_assign(&mut self, o: Self) { *self = *self + o; } }
+impl SubAssign for Vec3 { fn sub_assign(&mut self, o: Self) { *self = *self - o; } }
+impl MulAssign for Vec3 { fn mul_assign(&mut self, o: Self) { *self = *self * o; } }
+impl MulAssign<f32> for Vec3 { fn mul_assign(&mut self, s: f32) { *self = *self * s; } }
+impl DivAssign<f32> for Vec3 { fn div_assign(&mut self, s: f32) { *self = *self / s; } }
+
+impl Add for Vec4 { type Output = Self; fn add(self, o: Self) -> Self { Self { x: self.x + o.x, y: self.y + o.y, z: self.z + o.z, w: self.w + o.w } } }
+impl Sub for Vec4 { type Output = Self; fn sub(self, o: Self) -> Self { Self { x: self.x - o.x, y: self.y - o.y, z: self.z - o.z, w: self.w - o.w } } }
+impl Mul for Vec4 { type Output = Self; fn mul(self, o: Self) -> Self { Self { x: self.x * o.x, y: self.y * o.y, z: self.z * o.z, w: self.w * o.w } } }
+impl Div for Vec4 { type Output = Self; fn div(self, o: Self) -> Self { Self { x: self.x / o.x, y: self.y / o.y, z: self.z / o.z, w: self.w / o.w } } }
+impl Mul<f32> for Vec4 { type Output = Self; fn mul(self, s: f32) -> Self { Self { x: self.x * s, y: self.y * s, z: self.z * s, w: self.w * s } } }
+impl Mul<Vec4> for f32 { type Output = Vec4; fn mul(self, v: Vec4) -> Vec4 { Vec4 { x: self * v.x, y: self * v.y, z: self * v.z, w: self * v.w } } }
+impl Div<f32> for Vec4 { type Output = Self; fn div(self, s: f32) -> Self { Self { x: self.x / s, y: self.y / s, z: self.z / s, w: self.w / s } } }
+impl Add<f32> for Vec4 { type Output = Self; fn add(self, s: f32) -> Self { Self { x: self.x + s, y: self.y + s, z: self.z + s, w: self.w + s } } }
+impl Sub<f32> for Vec4 { type Output = Self; fn sub(self, s: f32) -> Self { Self { x: self.x - s, y: self.y - s, z: self.z - s, w: self.w - s } } }
+impl Neg for Vec4 { type Output = Self; fn neg(self) -> Self { Self { x: -self.x, y: -self.y, z: -self.z, w: -self.w } } }
+impl AddAssign for Vec4 { fn add_assign(&mut self, o: Self) { *self = *self + o; } }
+impl SubAssign for Vec4 { fn sub_assign(&mut self, o: Self) { *self = *self - o; } }
+impl MulAssign for Vec4 { fn mul_assign(&mut self, o: Self) { *self = *self * o; } }
+impl MulAssign<f32> for Vec4 { fn mul_assign(&mut self, s: f32) { *self = *self * s; } }
+impl DivAssign<f32> for Vec4 { fn div_assign(&mut self, s: f32) { *self = *self / s; } }
+
+impl Add for Vec2 { type Output = Self; fn add(self, o: Self) -> Self { Self { x: self.x + o.x, y: self.y + o.y } } }
+impl Sub for Vec2 { type Output = Self; fn sub(self, o: Self) -> Self { Self { x: self.x - o.x, y: self.y - o.y } } }
+impl Mul for Vec2 { type Output = Self; fn mul(self, o: Self) -> Self { Self { x: self.x * o.x, y: self.y * o.y } } }
+impl Div for Vec2 { type Output = Self; fn div(self, o: Self) -> Self { Self { x: self.x / o.x, y: self.y / o.y } } }
+impl Mul<f32> for Vec2 { type Output = Self; fn mul(self, s: f32) -> Self { Self { x: self.x * s, y: self.y * s } } }
+impl Mul<Vec2> for f32 { type Output = Vec2; fn mul(self, v: Vec2) -> Vec2 { Vec2 { x: self * v.x, y: self * v.y } } }
+impl Div<f32> for Vec2 { type Output = Self; fn div(self, s: f32) -> Self { Self { x: self.x / s, y: self.y / s } } }
+impl Add<f32> for Vec2 { type Output = Self; fn add(self, s: f32) -> Self { Self { x: self.x + s, y: self.y + s } } }
+impl Sub<f32> for Vec2 { type Output = Self; fn sub(self, s: f32) -> Self { Self { x: self.x - s, y: self.y - s } } }
+impl Neg for Vec2 { type Output = Self; fn neg(self) -> Self { Self { x: -self.x, y: -self.y } } }
+impl AddAssign for Vec2 { fn add_assign(&mut self, o: Self) { *self = *self + o; } }
+impl SubAssign for Vec2 { fn sub_assign(&mut self, o: Self) { *self = *self - o; } }
+impl MulAssign for Vec2 { fn mul_assign(&mut self, o: Self) { *self = *self * o; } }
+impl MulAssign<f32> for Vec2 { fn mul_assign(&mut self, s: f32) { *self = *self * s; } }
+impl DivAssign<f32> for Vec2 { fn div_assign(&mut self, s: f32) { *self = *self / s; } }
 
 impl Index<usize> for Vec3 {
     type Output = f32;

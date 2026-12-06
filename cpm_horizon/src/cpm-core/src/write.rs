@@ -1,4 +1,4 @@
-//! Binary writer: a port of the write side of CPM's `IOHelper`, the inverse of [`crate::io::Reader`].
+//! Binary writer: a port of the write side of CPM's `IOHelper`, the inverse of [`crate::io::ByteReader`].
 
 use crate::io::DIV;
 
@@ -121,7 +121,7 @@ impl Writer {
 
     /// `writeAngle` for degrees: normalised into 0..360 first (as `saveDefinitionCube` and
     /// `ActionBuilder.limitVec` do), then `clamp((int)(x/360*65535), 0, 65535)` as a short.
-    /// `Reader::angle` reads it back as a signed 16-bit, so angles past 180 come back as the
+    /// `ByteReader::angle` reads it back as a signed 16-bit, so angles past 180 come back as the
     /// equivalent negative angle.
     pub fn angle(&mut self, v: [f32; 3]) -> &mut Self {
         for f in v {

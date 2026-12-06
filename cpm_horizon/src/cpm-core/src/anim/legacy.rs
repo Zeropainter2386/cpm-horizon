@@ -7,7 +7,7 @@ use super::{
     fill_component, gesture_kind_and_name, AnimSet, ButtonMeta, Clip, Gesture, GestureKind, Interp, Pose,
     CHANNELS, DYNAMIC_DURATION, GROUPS,
 };
-use crate::io::{CpmError, Reader, Result};
+use crate::io::{CpmError, ByteReader, Result};
 use crate::model::Model;
 use crate::anim::VANILLA_POSES;
 
@@ -83,7 +83,7 @@ fn new_rd(kind: Kind, add: bool, looping: bool) -> Rd {
 }
 
 pub fn decode_legacy(bytes: &[u8], model: &Model) -> Result<AnimSet> {
-    let mut r = Reader::new(bytes);
+    let mut r = ByteReader::new(bytes);
     // Keyed by animation id; Java's HashMap iterates small int keys in ascending order.
     let mut data: BTreeMap<u8, Rd> = BTreeMap::new();
 

@@ -5,8 +5,8 @@ A Horizon client mod that shows custom player models from
 files. On a server with the CPM plugin, players with the Java CPM mod see your model, and you see
 theirs: poses, gestures and toggles included.
 
-It uses Horizon's mod API only (no mixins). Built for **Horizon Nightly 2026-11-22**
-(f1bb66f, mod API 0.2).
+It uses Horizon's mod API only (no mixins). Built for **Horizon Nightly 2026-12-04**
+(8c40222, mod API 0.2). For Nightly 2026-11-22 use version 0.3.2.
 
 Unofficial: not made or supported by tom5454 or the Horizon team.
 

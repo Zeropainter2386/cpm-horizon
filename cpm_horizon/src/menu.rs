@@ -4,7 +4,7 @@
 //! changes reaches the server (and so the other players) on the next tick, as CPM's own
 //! `GestureC2S` data.
 
-use cpm_core::anim::{Button, ButtonKind, ButtonState};
+use cpm_core::anim::{AnimButton, ButtonKind, ButtonState};
 use cpm_core::Engine;
 
 /// A button's size and the gap between buttons, in GUI pixels.
@@ -19,7 +19,7 @@ const BOTTOM: f32 = 34.0;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Hit {
     /// The engine's button `i`.
-    Button(usize),
+    AnimButton(usize),
     ResetPose,
     ResetGesture,
     Done,
@@ -37,7 +37,7 @@ pub struct Layout {
 
 /// The buttons the menu lists: the model's visible ones, in its order (`GestureGui` leaves out
 /// hidden, command-controlled and property buttons).
-pub fn shown(buttons: &[Button]) -> Vec<usize> {
+pub fn shown(buttons: &[AnimButton]) -> Vec<usize> {
     (0..buttons.len()).filter(|&i| !buttons[i].hidden).collect()
 }
 
@@ -53,7 +53,7 @@ pub fn layout(rect: [f32; 4], shown: &[usize], page: usize) -> Layout {
     let mut items = Vec::new();
     for (n, &i) in shown.iter().skip(page * per_page).take(per_page).enumerate() {
         let (c, r) = (n % cols, n / cols);
-        items.push(([left + c as f32 * (W + GAP), y0 + TOP + r as f32 * (H + GAP), W, H], Hit::Button(i)));
+        items.push(([left + c as f32 * (W + GAP), y0 + TOP + r as f32 * (H + GAP), W, H], Hit::AnimButton(i)));
     }
     // The bottom row: page arrows (when there is more than one page) around the three actions.
     let y = y0 + h - BOTTOM + 7.0;
@@ -103,7 +103,7 @@ pub fn press(engine: &mut Engine, i: usize, rect: [f32; 4], at: [f32; 2], back: 
 
 /// The scroll wheel over the menu: a slider under the pointer moves a step, else the page turns.
 pub fn scroll(engine: &mut Engine, l: &Layout, at: [f32; 2], up: bool) -> Option<usize> {
-    if let Some((Hit::Button(i), _)) = hit(l, at)
+    if let Some((Hit::AnimButton(i), _)) = hit(l, at)
         && let Some(ButtonKind::Slider { max }) = engine.buttons().get(i).map(|b| b.kind.clone())
     {
         let v = match engine.button_state(i) {
@@ -119,7 +119,7 @@ pub fn scroll(engine: &mut Engine, l: &Layout, at: [f32; 2], up: bool) -> Option
 
 /// A button's label and how full it is drawn (a slider's value; 1 for an active pose, gesture
 /// or toggle), as the menu shows it.
-pub fn label(b: &Button, state: ButtonState) -> (String, Option<f32>, bool) {
+pub fn label(b: &AnimButton, state: ButtonState) -> (String, Option<f32>, bool) {
     match (&b.kind, state) {
         (ButtonKind::Slider { max }, ButtonState::Value(v)) => {
             let pct = if *max == 0 { 0 } else { (v as u32 * 100 / *max as u32) as u8 };
@@ -145,6 +145,6 @@ pub fn action_label(h: Hit) -> &'static str {
         Hit::Done => "Done",
         Hit::PrevPage => "<",
         Hit::NextPage => ">",
-        Hit::Button(_) => "",
+        Hit::AnimButton(_) => "",
     }
 }

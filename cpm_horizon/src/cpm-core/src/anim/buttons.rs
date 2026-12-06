@@ -25,7 +25,7 @@ pub enum ButtonKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Button {
+pub struct AnimButton {
     pub name: String,
     pub kind: ButtonKind,
     /// `GestureGui` leaves it out: hidden, command-controlled or a model property
@@ -95,7 +95,7 @@ pub enum Action {
 /// A model's buttons, their actions and the parameter defaults (`ParameterDetails.syncDefault`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Controls {
-    pub buttons: Vec<Button>,
+    pub buttons: Vec<AnimButton>,
     /// Same length as `buttons`.
     pub actions: Vec<Action>,
     pub defaults: Vec<u8>,
@@ -205,10 +205,10 @@ pub(crate) fn legacy(set: &mut AnimSet) -> Controls {
                         (ButtonKind::Slider { max }, Action::Value { param, max })
                     }
                 };
-                (Button { name: g.name.clone(), kind, hidden, order: m.order }, action)
+                (AnimButton { name: g.name.clone(), kind, hidden, order: m.order }, action)
             }
             Item::Pose(name, m) => (
-                Button { name: name.clone(), kind: ButtonKind::CustomPose, hidden: m.hidden || m.command, order: m.order },
+                AnimButton { name: name.clone(), kind: ButtonKind::CustomPose, hidden: m.hidden || m.command, order: m.order },
                 Action::CustomPose(name),
             ),
             Item::Group(name, members) => {
@@ -218,7 +218,7 @@ pub(crate) fn legacy(set: &mut AnimSet) -> Controls {
                 let options = std::iter::once(String::new()).chain(gs.map(|g| g.name.clone())).collect();
                 let params = members.iter().map(|&gi| params[gi].unwrap_or(0)).collect();
                 (
-                    Button { name, kind: ButtonKind::Dropdown { options }, hidden, order },
+                    AnimButton { name, kind: ButtonKind::Dropdown { options }, hidden, order },
                     Action::LegacyDropdown { params },
                 )
             }

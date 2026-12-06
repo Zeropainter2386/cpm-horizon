@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
-use super::buttons::{self, byte_to_slider, slider_to_byte, Action, Button, ButtonKind, ButtonState, Cond, Controls};
+use super::buttons::{self, byte_to_slider, slider_to_byte, Action, AnimButton, ButtonKind, ButtonState, Cond, Controls};
 use super::{
     AnimSet, Clip, GestureKind, Interp, Pose, Stages, Target, CHANNELS, GROUP_COLOR, GROUP_POS, GROUP_ROT, GROUP_SCALE,
     GROUP_VIS,
@@ -799,7 +799,7 @@ impl Engine {
     }
 
     /// The model's gesture-menu buttons, in display order (hidden ones included, flagged).
-    pub fn buttons(&self) -> &[Button] {
+    pub fn buttons(&self) -> &[AnimButton] {
         &self.controls.buttons
     }
 

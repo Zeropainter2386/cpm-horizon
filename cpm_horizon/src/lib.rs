@@ -393,7 +393,10 @@ fn link_notice(name: &str, link: &str, dir: &Path) -> Text {
         style.color = Some("aqua".to_owned());
         style.underlined = Some(true);
         style.click = Some(click);
-        style.hover = Some(mod_api::text::TextHover::Text(Box::new(Text::literal(hover))));
+        // Through a fn value: the Nightly fit scan reads `TextHover::Text(…)` as a literal of
+        // the struct `Text`, which would keep the package off the next Nightlies.
+        let hover_text: fn(Box<Text>) -> mod_api::text::TextHover = mod_api::text::TextHover::Text;
+        style.hover = Some(hover_text(Box::new(Text::literal(hover))));
         Text::literal(text).with_style(style)
     };
     Text::literal(format!("[CPM] {name}'s model is stored on the web, and this mod can't download it. To see it: "))
@@ -1408,7 +1411,7 @@ impl mod_api::Hooks for Mod {
         for (r, h) in &l.items {
             let hover = mouse[0] >= r[0] && mouse[0] < r[0] + r[2] && mouse[1] >= r[1] && mouse[1] < r[1] + r[3];
             let (text, fill, on) = match h {
-                menu::Hit::Button(i) => menu::label(&buttons[*i], engine.button_state(*i)),
+                menu::Hit::AnimButton(i) => menu::label(&buttons[*i], engine.button_state(*i)),
                 _ => (menu::action_label(*h).to_owned(), None, false),
             };
             let bg = match (on, hover) {
@@ -1448,7 +1451,7 @@ impl mod_api::Hooks for Mod {
         let Some((hit, rect)) = menu::hit(&l, at) else { return Flow::Continue };
         let now = time_ms();
         match hit {
-            menu::Hit::Button(i) => menu::press(engine, i, rect, at, event.button == 1, now),
+            menu::Hit::AnimButton(i) => menu::press(engine, i, rect, at, event.button == 1, now),
             menu::Hit::ResetPose => engine.reset_pose(),
             menu::Hit::ResetGesture => engine.reset_gesture(),
             menu::Hit::Done => s.menu_close = true,

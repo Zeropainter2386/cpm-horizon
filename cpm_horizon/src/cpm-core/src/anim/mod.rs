@@ -1,7 +1,7 @@
 //! Animation data shared by the legacy (`ANIMATION_DATA`) and new (`ANIMATION_NEW`) decoders.
 //!
 //! All angles in this crate are degrees. Java's `IOHelper.readAngle` returns radians;
-//! `Reader::angle` and every rotation channel here are degrees instead.
+//! `ByteReader::angle` and every rotation channel here are degrees instead.
 
 pub mod legacy;
 pub mod new;
@@ -11,7 +11,7 @@ pub mod texture;
 
 pub use legacy::decode_legacy;
 pub use new::decode_new;
-pub use buttons::{Action, Button, ButtonKind, ButtonMeta, ButtonState, Cond, Controls};
+pub use buttons::{Action, AnimButton, ButtonKind, ButtonMeta, ButtonState, Cond, Controls};
 
 use crate::model::{Model, BONE_COUNT};
 

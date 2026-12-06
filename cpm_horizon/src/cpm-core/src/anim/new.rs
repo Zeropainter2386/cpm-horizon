@@ -15,11 +15,11 @@
 //! - Staged animations: PLAY clips join the main trigger's clips; SETUP / FINISH clips become the
 //!   owning pose's or gesture's [`Stages`](super::Stages).
 
-use super::buttons::{slider_max, Action, Button as MenuButton, ButtonKind, Cond, Controls};
+use super::buttons::{slider_max, Action, AnimButton as MenuButton, ButtonKind, Cond, Controls};
 use super::{
     fill_component, AnimSet, Clip, Gesture, GestureKind, Interp, Pose, CHANNELS, DYNAMIC_DURATION, GROUPS, GROUP_VIS,
 };
-use crate::io::{CpmError, Reader, Result};
+use crate::io::{CpmError, ByteReader, Result};
 use crate::model::Model;
 
 // TagType ordinals.
@@ -172,7 +172,7 @@ fn channel<'a>(a: &'a mut Anim, id: u32) -> Result<&'a mut Channel> {
 }
 
 pub fn decode_new(bytes: &[u8], model: &Model) -> Result<AnimSet> {
-    let mut r = Reader::new(bytes);
+    let mut r = ByteReader::new(bytes);
     let mut st = State::default();
     loop {
         let tag = r.u8()?;
