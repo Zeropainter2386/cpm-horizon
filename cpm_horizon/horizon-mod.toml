@@ -1,6 +1,6 @@
 id = "cpm_horizon"
 name = "Customizable Player Models (Horizon)"
-version = "0.4.0"
+version = "0.4.1"
 description = "Custom player models from .cpmmodel files, and other players' models on servers with the CPM plugin (unofficial). Customizable Player Models by tom5454; Rust model reader by Scrapper1824; Horizon mod API port by Zeropainter2386."
 authors = ["tom5454", "Scrapper1824", "Zeropainter2386"]
 license = "MIT"

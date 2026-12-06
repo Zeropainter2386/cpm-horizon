@@ -777,12 +777,14 @@ fn pose_input(host: &dyn ClientHost, p: &mod_api::MobRender<'_>, local: bool, ge
             input.attack = Some((Hand::Main, start.elapsed().as_secs_f32() / SWING.as_secs_f32()));
         }
     }
-    // What the client knows of another player is little: several reads (sprinting, pose, fire,
-    // riding) answer only on a server, so they are worked out from what it has.
+    // What the client knows of another player is little: several reads (sprinting, pose, fire)
+    // answer only on a server, so they are worked out from what it has.
     let h: &dyn mod_api::Host = host;
     if let Some(e) = host.entity(p.id) {
         input.sneaking = e.is_shift_key_down(h).unwrap_or(false);
-        input.riding = e.is_passenger(h).unwrap_or(false);
+        // `is_passenger` answers only on a server; `vehicle` reads the server's passenger
+        // packets (or the local player's own ride) on a client too.
+        input.riding = e.vehicle(h).is_some();
         input.invisible = e.is_invisible(h).unwrap_or(false);
         if let Some(at) = e.position(h) {
             let (horizontal, vertical) = state().motion(p.id, at);

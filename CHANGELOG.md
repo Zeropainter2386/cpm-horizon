@@ -3,6 +3,12 @@
 All versions are on the mod API alone (no mixins). 0.4.0 and later are built for Horizon Nightly
 2026-12-04 (8c40222); 0.3.2 and earlier for Nightly 2026-11-22 (f1bb66f), both mod API 0.2.
 
+## 0.4.1
+- Riding: models now sit in boats, minecarts and on mounts, for you and for other players, and a
+  model's own riding animation plays. 0.4.0 asked the game whether a player is a passenger, which
+  only a server answers, so on a client everyone stood up in their boat. 0.4.1 reads the player's
+  vehicle, which the client knows.
+
 ## 0.4.0
 - Built for **Horizon Nightly 2026-12-04** (`8c40222`). The launcher refuses earlier versions on 12-04 ("made by an older tool"); this one is pinned to 12-04 and carries `uses.json` (made by Horizon's `cargo horizon-mod build`), so later Nightlies can build it without a rebuild while the API items it uses stay unchanged.
 - Players still on Nightly 2026-11-22 keep 0.3.2.
